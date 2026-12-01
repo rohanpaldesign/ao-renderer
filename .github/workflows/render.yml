@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   render:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.50 supports 24.04; ubuntu-latest is 26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
