@@ -1,0 +1,8 @@
+{
+  "name": "ao-renderer",
+  "private": true,
+  "type": "module",
+  "description": "Admired Objects renderer: a real Chrome on GitHub Actions that gets product photos for stores that turn servers away.",
+  "scripts": { "peek": "node render.mjs --peek", "render": "node render.mjs" },
+  "dependencies": { "playwright": "1.50.1" }
+}

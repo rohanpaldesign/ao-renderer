@@ -1,0 +1,6 @@
+{
+  "name": "ao-renderer",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:22",
+  "postCreateCommand": "npm install && npx playwright install --with-deps chromium",
+  "customizations": { "vscode": { "extensions": ["dbaeumer.vscode-eslint"] } }
+}

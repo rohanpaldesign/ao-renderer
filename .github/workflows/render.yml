@@ -1,0 +1,39 @@
+name: render
+# Every 10 minutes: get product photos for Admired Objects items the server couldn't (see README).
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch: {}
+permissions:
+  id-token: write # GitHub OIDC token: how admiredobjects.com knows the request is this workflow (no secret)
+  contents: read
+concurrency:
+  group: render
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Anything waiting?
+        id: peek
+        run: node render.mjs --peek
+      - name: Install Playwright
+        if: steps.peek.outputs.waiting != '0'
+        run: npm install --no-audit --no-fund
+      - name: Cache Chromium
+        if: steps.peek.outputs.waiting != '0'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ hashFiles('package.json') }}
+      - name: Install Chromium
+        if: steps.peek.outputs.waiting != '0'
+        run: npx playwright install --with-deps chromium
+      - name: Render
+        if: steps.peek.outputs.waiting != '0'
+        run: node render.mjs
