@@ -12,7 +12,6 @@ const BASE = process.env.AO_BASE || 'https://admiredobjects.com'
 const AUDIENCE = 'admiredobjects-render'
 const BATCH = Number(process.env.AO_BATCH || 6)
 const MAX_BYTES = 6 * 1024 * 1024
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 const BLOCKED = /access denied|are you a (robot|human)|captcha|just a moment|verify you are human|request blocked|unusual traffic|pardon our interruption/i
 
 async function oidc() {
@@ -85,8 +84,7 @@ async function download(ctx, src, referer) {
 
 async function renderOne(browser, item) {
   console.log(`::add-mask::${item.url}`)
-  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, deviceScaleFactor: 2, userAgent: UA, locale: 'en-US', timezoneId: 'America/Los_Angeles' })
-  await ctx.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => undefined }))
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, deviceScaleFactor: 2, locale: 'en-US', timezoneId: 'America/Los_Angeles' })
   try {
     const page = await ctx.newPage()
     let res
@@ -144,7 +142,7 @@ async function main() {
   const q = await ao(`/render/queue?limit=${BATCH}`)
   if (!q.ok) throw new Error(`queue ${q.status}`)
   const { items } = await q.json()
-  const browser = await chromium.launch({ headless: true, args: ['--disable-blink-features=AutomationControlled'] })
+  const browser = await chromium.launch({ headless: true })
   const tally = {}
   try {
     for (const item of items) {

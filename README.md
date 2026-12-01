@@ -2,7 +2,7 @@
 
 Gets product photos for [Admired Objects](https://admiredobjects.com) items when a store turns servers away.
 
-Some stores block requests from servers. Cloudflare's headless browser announces itself as a Cloudflare bot, so bot walls refuse it, and some stores send their page but not their photos. When that happens the item is saved without a photo. Every 10 minutes this workflow runs a normal Chrome on GitHub Actions. For each waiting item it opens the store page and finds the main product photo, then sends one of these back to Admired Objects for the usual cut-out:
+Some stores block requests from servers. Cloudflare's headless browser announces itself as a Cloudflare bot, so bot walls refuse it, and some stores send their page but not their photos. When that happens the item is saved without a photo. Every 10 minutes this workflow runs headless Chrome on GitHub Actions. It identifies honestly as an automated browser and does not try to get around bot checks: a store that blocks it is left alone, and the person can add their own photo or paste a screenshot. For each waiting item it opens the store page and finds the main product photo, then sends one of these back to Admired Objects for the usual cut-out:
 
 1. the photo file, downloaded by the browser;
 2. a 2x screenshot of the photo on the page;
