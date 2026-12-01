@@ -97,7 +97,11 @@ async function renderOne(browser, item) {
     if (BLOCKED.test(title) || (res && res.status() >= 400 && BLOCKED.test(await page.innerText('body').catch(() => '')))) return failed(item.id, 'blocked')
     if (res && (res.status() === 404 || res.status() === 410)) return failed(item.id, 'gone')
 
-    const pick = await page.evaluate(pickPhoto).catch(() => ({ src: null, og: null }))
+    let evalErr = ''
+    const pick = await page.evaluate(pickPhoto).catch(e => { evalErr = String(e?.message || e).split('\n')[0].replace(/https?:\/\/\S+/g, '<url>').slice(0, 80); return { src: null, og: null } })
+    // Safe diagnostics for the public log: no URL, id or page text.
+    const diag = await page.evaluate(() => ({ imgs: document.images.length, big: [...document.images].filter(i => i.naturalWidth >= 250).length, og: !!document.querySelector('meta[property="og:image"]'), ld: document.querySelectorAll('script[type="application/ld+json"]').length, len: document.documentElement.outerHTML.length })).catch(() => ({}))
+    console.log(`item: status=${res?.status()} ${JSON.stringify(diag)} pick=${!!pick.src}/${!!pick.og}${evalErr ? ' err=' + evalErr : ''}`)
 
     // 1. The photo file itself, fetched by this browser.
     for (const src of [pick.src, pick.og].filter(Boolean)) {
