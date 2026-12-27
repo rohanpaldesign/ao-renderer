@@ -22,6 +22,21 @@ jobs:
       - name: Anything waiting?
         id: peek
         run: node render.mjs --peek
+      # Background removal on this runner (cut.py, BiRefNet, MIT), so the app spends no Cloudflare image steps.
+      - uses: actions/setup-python@v5
+        if: steps.peek.outputs.waiting != '0'
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install background removal
+        if: steps.peek.outputs.waiting != '0'
+        run: pip install -r requirements.txt
+      - name: Cache the model
+        if: steps.peek.outputs.waiting != '0'
+        uses: actions/cache@v4
+        with:
+          path: ~/.rembg
+          key: birefnet-general-${{ hashFiles('requirements.txt') }}
       - name: Install Playwright
         if: steps.peek.outputs.waiting != '0'
         run: npm install --no-audit --no-fund
